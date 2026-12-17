@@ -39,12 +39,12 @@ const B = import.meta.env.BASE_URL
 const IMG = { sofa: B + 'img/sofa.jpg', lampe: B + 'img/lampe.jpg', couple: B + 'img/couple.jpg' }
 // Où cadrer chaque photo quand l'écran est plus large que la photo (ordinateur)
 const POS = { sofa: '50% 62%', lampe: '35% 45%', couple: '60% 30%' }
-function Backdrop({ img, blur }) {
+function Backdrop({ img, blur, dim = 1 }) {
   return (
     <div className="backdrop" aria-hidden>
       {Object.entries(IMG).map(([k, src]) => (
         <img key={k} src={src} alt="" decoding="async" className={k === img ? 'on' : ''}
-          style={{ objectPosition: POS[k], filter: `blur(${k === img ? blur : 24}px) saturate(${k === img ? 1.05 : 0.8})`, animationDelay: '-' + (k.length * 7) + 's' }} />
+          style={{ objectPosition: POS[k], filter: `blur(${k === img ? blur : 24}px) saturate(${k === img ? 1.05 : 0.8}) brightness(${k === img ? dim : 1})`, animationDelay: '-' + (k.length * 7) + 's' }} />
       ))}
     </div>
   )
@@ -232,9 +232,29 @@ function Letter({ onDone, onStep }) {
   )
 }
 
+/* Messages qui défilent seuls ; le dernier reste affiché */
+function Sequence({ lines }) {
+  const texts = useMemo(() => lines.map(fill), [lines])
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    if (i >= texts.length - 1) return
+    const t = setTimeout(() => setI(i + 1), 2800 + nWords(texts[i].replace(/<\/?em>/g, '')) * 330)
+    return () => clearTimeout(t)
+  }, [i, texts])
+  const long = nWords(texts[i].replace(/<\/?em>/g, '')) > 18
+  return (
+    <div className="wrap">
+      <AnimatePresence mode="wait">
+        <motion.p key={i} className={long ? 'mid small-end' : 'big'} {...fade}><Words text={lines[i]} step={long ? 0.05 : 0.08} /></motion.p>
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function End({ kind }) {
   const t = kind === 'oui' ? C.finOui : C.finTemps
   const msg = kind === 'oui' ? 'Oui 💖' : "J'ai besoin d'un peu de temps 🤍"
+  if (kind === 'oui' && C.finOuiLignes && C.finOuiLignes.length) return <Sequence lines={C.finOuiLignes} />
   const solo = !t.titre // pas de titre : la phrase de suite devient le texte principal
   const rien = !t.titre && !t.suite
   return (
@@ -291,12 +311,16 @@ export default function App() {
   const afterBeat = useCallback(() => setScene(beat.next), [beat])
   const onStep = useCallback((i) => setStep(i), [])
 
+  // « Oui » : la photo part sombre puis s'éclaircit doucement pendant les messages
+  const [lift, setLift] = useState(false)
+  useEffect(() => { if (scene === 'end-oui') { const t = setTimeout(() => setLift(true), 400); return () => clearTimeout(t) } setLift(false) }, [scene])
+  const dim = scene === 'end-oui' ? (lift ? 1.12 : 0.35) : 1
   let [img, blur] = LOOK[scene] || ['lac', 4]
   if (scene === 'lettre') blur = Math.max(0, 6 - (6 * step) / Math.max(1, PAGES.length - 1))
 
   return (
     <>
-      <Backdrop img={img} blur={blur} />
+      <Backdrop img={img} blur={blur} dim={dim} />
       <div className={'veil' + (scene === 'end-oui' ? ' strong' : '')} /><div className="light" /><div className="grain" />
       {C.musique && scene !== 'gate' && <button className="mute" onClick={toggle} aria-label="Son">{muted ? '🔇' : '🔊'}</button>}
       <main className={'stage' + (scene === 'end-oui' ? ' low' : '')}>

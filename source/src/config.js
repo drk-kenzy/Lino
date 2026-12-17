@@ -6,7 +6,7 @@
 export const CONFIG = {
   prenomElle: 'Miss Lino',
   surnom: 'Milady',   // utilisé avec {surnom}
-  prenomLui: 'Moi',
+  prenomLui: 'Owen',
 
   // Bouton « Me répondre » sur l'écran final : laissé vide (on ne l'affiche pas).
   whatsapp: '',
@@ -102,6 +102,14 @@ export const CONFIG = {
   sortieApresEssais: 8,
   sortie: "Je plaisante. Si tu as vraiment besoin de temps, tu peux me le dire ici.",
 
+  // Après son « Oui » : les messages défilent seuls sur la photo, le dernier reste affiché.
+  finOuiLignes: [
+    "Merci de m'avoir choisi.",
+    "J'espère pouvoir te rendre heureuse, et vice versa, parce que je te choisirais aujourd'hui, demain et les jours qui suivront.",
+    "Bienvenue, miss.",
+    "Dorénavant, ce sera <em>{lui} et Lino</em>, pour toujours et à jamais.",
+    "Je veux bien avouer que quelque part, j'ai des sentiments pour toi, mais il est trop tôt pour te l'avouer. Alors soumettons-nous au pouvoir du temps, et vivons pleinement cette histoire qui débute.",
+  ],
   finOui: { titre: '', suite: '' },
   finTemps: { titre: 'Prends tout ton temps.', suite: 'Je ne bouge pas. Et rien ne change entre nous.' },
 }
