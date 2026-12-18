@@ -102,13 +102,26 @@ export const CONFIG = {
   sortieApresEssais: 8,
   sortie: "Je plaisante. Si tu as vraiment besoin de temps, tu peux me le dire ici.",
 
-  // Après son « Oui » : les messages défilent seuls sur la photo, le dernier reste affiché.
+  // Après son « Oui » : tout défile seul sur la photo. Chaque élément est soit :
+  //   - une phrase (texte)
+  //   - { image, texte } : une image avec une phrase dessous
+  //   - { video, caption, credit } : une vidéo (elle appuie sur lecture), puis « Continuer »
+  // Le dernier élément reste affiché.
   finOuiLignes: [
     "Merci de m'avoir choisi.",
     "J'espère pouvoir te rendre heureuse, et vice versa, parce que je te choisirais aujourd'hui, demain et les jours qui suivront.",
     "Bienvenue, miss.",
     "Dorénavant, ce sera <em>{lui} et Lino</em>, pour toujours et à jamais.",
     "Je veux bien avouer que quelque part, j'ai des sentiments pour toi, mais il est trop tôt pour te l'avouer. Alors soumettons-nous au pouvoir du temps, et vivons pleinement cette histoire qui débute.",
+    "Alors… je me suis démarqué ?",
+    "Je me sens tout bête, de toute façon. Mais j'ai bien aimé l'expérience de le faire.",
+    "Et promis, cette fois-ci, je ne joue pas. Je te parle sans filtre.",
+    "Alors si c'est un oui, définitif, sonne à ma porte. Aujourd'hui. Sinon, je saurai que c'est un non. Mais ce sera toujours toi et moi, même si on n'est pas en couple.",
+    { image: 'img/meme.jpg', texte: "De toute façon, tu vas me supporter, je vais te supporter. 🤣" },
+    { video: 'media/ce-que-je-pense.mp4', poster: 'img/poster.jpg',
+      caption: "Une petite vidéo. Pas une déclaration : tout ce que je pense.",
+      credit: '' /* ex: 'Vidéo de @pseudo' pour citer l'auteur */ },
+    "Maintenant, la décision te revient.",
   ],
   finOui: { titre: '', suite: '' },
   finTemps: { titre: 'Prends tout ton temps.', suite: 'Je ne bouge pas. Et rien ne change entre nous.' },

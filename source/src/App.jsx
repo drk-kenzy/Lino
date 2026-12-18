@@ -232,20 +232,53 @@ function Letter({ onDone, onStep }) {
   )
 }
 
-/* Messages qui défilent seuls ; le dernier reste affiché */
+/* Messages qui défilent seuls (textes, image, vidéo) ; le dernier reste affiché */
+const plain = (t) => t.replace(/<\/?em>/g, '')
+function VideoStep({ item, onNext }) {
+  const [ended, setEnded] = useState(false)
+  const [late, setLate] = useState(false)
+  const [started, setStarted] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setLate(true), 25000); return () => clearTimeout(t) }, [])
+  return (
+    <motion.div className="wrap media-step" {...fade}>
+      <p className="small media-cap"><Words text={item.caption} step={0.05} /></p>
+      <video className="media-video" src={B + item.video} poster={item.poster ? B + item.poster : undefined}
+        controls playsInline preload="metadata"
+        onPlay={() => { if (!started) { setStarted(true); notify('🎬 Elle a lancé la vidéo') } }}
+        onEnded={() => { setEnded(true); notify('🎬 Elle a regardé la vidéo jusqu’au bout') }}
+        onError={() => setEnded(true)} />
+      {item.credit && <p className="small" style={{ marginTop: 10, fontSize: '.75rem', opacity: .6 }}>{item.credit}</p>}
+      <AnimatePresence>
+        {(ended || late) && <motion.button className="btn btn-ghost" style={{ marginTop: 18 }} onClick={onNext}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1 }}>Continuer</motion.button>}
+      </AnimatePresence>
+    </motion.div>
+  )
+}
+
 function Sequence({ lines }) {
-  const texts = useMemo(() => lines.map(fill), [lines])
+  const items = useMemo(() => lines.map((l) => (typeof l === 'string' ? { texte: l } : l)), [lines])
   const [i, setI] = useState(0)
+  const it = items[i]
+  const last = i >= items.length - 1
+  useEffect(() => { if (last) notify('🏁 Elle est arrivée à la toute fin : « la décision te revient »') }, [last])
   useEffect(() => {
-    if (i >= texts.length - 1) return
-    const t = setTimeout(() => setI(i + 1), 2800 + nWords(texts[i].replace(/<\/?em>/g, '')) * 330)
+    if (last || it.video) return
+    const w = nWords(plain(fill(it.texte || '')))
+    const t = setTimeout(() => setI(i + 1), 2800 + w * 330 + (it.image ? 2600 : 0))
     return () => clearTimeout(t)
-  }, [i, texts])
-  const long = nWords(texts[i].replace(/<\/?em>/g, '')) > 18
+  }, [i, it, last])
+
+  if (it.video) return <VideoStep key={'v' + i} item={it} onNext={() => setI(i + 1)} />
+  const txt = it.texte ? fill(it.texte) : ''
+  const long = nWords(plain(txt)) > 18
   return (
     <div className="wrap">
       <AnimatePresence mode="wait">
-        <motion.p key={i} className={long ? 'mid small-end' : 'big'} {...fade}><Words text={lines[i]} step={long ? 0.05 : 0.08} /></motion.p>
+        <motion.div key={i} {...fade} className="seq-block">
+          {it.image && <img className="media-img" src={B + it.image} alt="" />}
+          {txt && <p className={it.image ? 'mid small-end' : long ? 'mid small-end' : 'big'}><Words text={it.texte} step={long ? 0.05 : 0.08} /></p>}
+        </motion.div>
       </AnimatePresence>
     </div>
   )
