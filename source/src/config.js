@@ -122,6 +122,7 @@ export const CONFIG = {
       caption: "Une petite vidéo. Pas une déclaration : tout ce que je pense.",
       credit: '' /* ex: 'Vidéo de @pseudo' pour citer l'auteur */ },
     "Maintenant, la décision te revient.",
+    "fiooooouuuuu 😂",
   ],
   finOui: { titre: '', suite: '' },
   finTemps: { titre: 'Prends tout ton temps.', suite: 'Je ne bouge pas. Et rien ne change entre nous.' },
