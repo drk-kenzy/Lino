@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Test d'envoi</title>
+<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;padding:24px;max-width:560px;margin:auto;line-height:1.5}
+button{font-size:1.1rem;padding:14px 22px;border-radius:12px;border:0;background:#e9c28a;color:#111;font-weight:600}
+li{margin:8px 0}.ok{color:#7fe08a}.ko{color:#ff8a8a}small{color:#999}</style></head>
+<body><h2>Test d'envoi</h2>
+<p>Appuie sur le bouton. Chaque ligne doit afficher ✅.</p>
+<button id="go">Tester l'envoi</button>
+<ul id="r"></ul>
+<small id="ua"></small>
+<script>
+const ua = navigator.userAgent, r = document.getElementById('r')
+document.getElementById('ua').textContent = ua
+const line = (ok, t) => { const li = document.createElement('li'); li.className = ok ? 'ok' : 'ko'; li.textContent = (ok ? '✅ ' : '❌ ') + t; r.appendChild(li) }
+const msg = '🧪 TEST depuis le navigateur : ' + ua.slice(0, 160)
+const post = (p) => fetch(p, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: msg })
+document.getElementById('go').onclick = async () => {
+  r.innerHTML = ''
+  for (const [name, p] of [['Envoi principal (api/lettre)', 'api/lettre'], ['Envoi ancien nom (api/notify)', 'api/notify']]) {
+    try { const x = await post(p); line(x.ok, name + ' : code ' + x.status) } catch (e) { line(false, name + ' : bloqué (' + e.message + ')') }
+  }
+  await new Promise((ok) => { const i = new Image(); i.onload = () => { line(true, 'Envoi de secours (image) : reçu'); ok() }; i.onerror = () => { line(false, 'Envoi de secours (image) : bloqué'); ok() }; i.src = 'api/lettre?m=' + encodeURIComponent('🧪 TEST image') + '&t=' + Date.now() })
+  line(true, 'Terminé. Dis à ton ami de regarder les notifications.')
+}
+</script></body></html>
